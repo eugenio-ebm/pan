@@ -39,10 +39,15 @@ eval_unitTests = testGroup "Unit Tests" tests
       , ( UnOp Sub $ BinOp Add (Int 6) (Int 7)
         , V.Int (- 13)
         )
+      , ( Let "x" (Int 6) (Let "y" (Int 7) (BinOp Add (Var "x") (Var "y")))
+        , V.Int 13
+        )
       ]
 
     edgeCases =
-      [
+      [ ( Let "x" (Int 6) (Let "x" (Int 7) (BinOp Add (Var "x") (Var "x")))
+        , V.Int 14
+        )
       ]
 
     f (e, v) = testCase (ppExpr e) $ eval e @?= v

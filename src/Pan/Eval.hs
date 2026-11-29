@@ -19,6 +19,9 @@ eval :: Expr -> Val
 eval expr = runReader (eval' expr) []
   where
     eval' :: Expr -> Reader [(String, Val)] Val
+    eval' (Let lhs rhs body) = do
+      rhs' <- eval' rhs
+      local ((lhs, rhs') :) (eval' body)
     eval' (BinOp op lhs rhs) = do
       lhs' <- eval' lhs
       rhs' <- eval' rhs
@@ -31,4 +34,9 @@ eval expr = runReader (eval' expr) []
       case (op, e') of
         (Add, V.Int v) -> return (V.Int v)
         (Sub, V.Int v) -> return (V.Int (- v))
+    eval' (Var x) = do
+      v <- asks (lookup x)
+      case v of
+        Just v' -> return v'
+        Nothing -> error $ "Unbounded variable '" ++ x ++ "'"
     eval' (Int v) = return (V.Int v)
