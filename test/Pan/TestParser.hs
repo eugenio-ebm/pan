@@ -101,6 +101,15 @@ parseOp_unitTests = testGroup "Unit Tests" tests
         , E.BinOp E.Add (E.Int 1) (E.BinOp E.Mul (E.Int 2) (E.Int 3))
         , []
         )
+      , ( [ T.Int 1
+          , T.Symbol T.Star
+          , T.Int 2
+          , T.Symbol T.Plus
+          , T.Int 3
+          ]
+        , E.BinOp E.Add (E.BinOp E.Mul (E.Int 1) (E.Int 2)) (E.Int 3)
+        , []
+        )
       , ( [ T.Symbol T.LP
           , T.Int 1
           , T.Symbol T.Plus

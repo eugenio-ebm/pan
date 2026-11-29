@@ -51,13 +51,6 @@ next = do
 warn :: String -> Parser ()
 warn = tell . pure
 
-lookahead :: Parser a -> Parser a
-lookahead p = do
-  s <- get
-  x <- p
-  put s
-  return x
-
 try :: Parser a -> Parser (Maybe a)
 try p = (p >>= return . Just) <|> return Nothing
 
@@ -115,14 +108,18 @@ parseOp = parseOp' 0
     precInfix E.Sub = (1, 2)
     precInfix E.Mul = (3, 4)
 
-    parseInfixOp :: Parser Op
-    parseInfixOp = do
+    parseInfixOp :: Int -> Parser Op
+    parseInfixOp mp = do
       t <- next
-      case t of
-        T.Symbol T.Plus -> return E.Add
-        T.Symbol T.Minus -> return E.Sub
-        T.Symbol T.Star -> return E.Mul
+      op <- case t of
+        T.Symbol T.Plus -> pure E.Add
+        T.Symbol T.Minus -> pure E.Sub
+        T.Symbol T.Star -> pure E.Mul
         _ -> fail "bad op"
+      let (lp, _) = precInfix op
+      if lp >= mp
+        then return op
+        else fail "bad op"
 
     parseInfix :: Int -> Parser Expr
     parseInfix mp = do
@@ -130,17 +127,13 @@ parseOp = parseOp' 0
       go lhs
         where
           go lhs = do
-            l <- lookahead (try parseInfixOp)
+            l <- try (parseInfixOp mp)
             case l of
               Nothing -> return lhs
               Just op -> do
-                let (lp, rp) = precInfix op
-                if lp < mp
-                  then return lhs
-                  else do
-                  op' <- parseInfixOp
-                  rhs <- parseOp' rp
-                  go (E.BinOp op' lhs rhs)
+                let (_, rp) = precInfix op
+                rhs <- parseOp' rp
+                go (E.BinOp op lhs rhs)
 
 parseAtom :: Parser Expr
 parseAtom = parseVar <|> parseInt <|> parseParens
