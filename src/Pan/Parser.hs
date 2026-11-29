@@ -103,12 +103,23 @@ parseOp = parseOp' 0
       e <- parseOp' p
       return (E.UnOp op e)
 
+    -- The next operator is part of the current expression iff. its left
+    -- precedence is at least that of the right precedence of the
+    -- previous operator.
+
+    -- In a string like 1 + 2 * 3, where (1 +) is the current expression and
+    -- operator, we need to decide whether '2' belongs to this expression or the
+    -- next. If the operator following '2' has a higher precedence, then we know
+    -- that '2' belongs to the next expression. This precedence-checking happens
+    -- in parseInfixOp, which parses an infix operator that is (validly) part of
+    -- the current expression (invalid when the clause above does not hold).
+
     precInfix :: Op -> (Int, Int)
     precInfix E.Add = (1, 2)
     precInfix E.Sub = (1, 2)
     precInfix E.Mul = (3, 4)
 
-    parseInfixOp :: Int -> Parser Op
+    parseInfixOp :: Int -> Parser (Op, Int)
     parseInfixOp mp = do
       t <- next
       op <- case t of
@@ -116,9 +127,9 @@ parseOp = parseOp' 0
         T.Symbol T.Minus -> pure E.Sub
         T.Symbol T.Star -> pure E.Mul
         _ -> fail "bad op"
-      let (lp, _) = precInfix op
+      let (lp, rp) = precInfix op
       if lp >= mp
-        then return op
+        then return (op, rp)
         else fail "bad op"
 
     parseInfix :: Int -> Parser Expr
@@ -130,8 +141,7 @@ parseOp = parseOp' 0
             l <- try (parseInfixOp mp)
             case l of
               Nothing -> return lhs
-              Just op -> do
-                let (_, rp) = precInfix op
+              Just (op, rp) -> do
                 rhs <- parseOp' rp
                 go (E.BinOp op lhs rhs)
 
