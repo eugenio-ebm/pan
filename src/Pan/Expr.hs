@@ -12,9 +12,9 @@ data Op
 
 data Expr
   = Let String Expr Expr
-  | App Expr Expr
   | BinOp Op Expr Expr
   | UnOp Op Expr
+  | App Expr Expr
   | Var String
   | Int Integer
   deriving (Eq, Show)

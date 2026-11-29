@@ -3,6 +3,7 @@ module Pan.Parser
   , parse
   , parseExpr
   , parseOp
+  , parseApp
   , parseAtom
   ) where
 
@@ -134,7 +135,7 @@ parseOp = parseOp' 0
 
     parseInfix :: Int -> Parser Expr
     parseInfix mp = do
-      lhs <- parsePrefix <|> parseAtom
+      lhs <- parseOperand
       go lhs
         where
           go lhs = do
@@ -144,6 +145,14 @@ parseOp = parseOp' 0
               Just (op, rp) -> do
                 rhs <- parseOp' rp
                 go (E.BinOp op lhs rhs)
+
+    parseOperand :: Parser Expr
+    parseOperand = parsePrefix <|> parseApp <|> parseAtom
+
+parseApp :: Parser Expr
+parseApp = do
+  (f : args) <- some parseAtom
+  return (foldl E.App f args)
 
 parseAtom :: Parser Expr
 parseAtom = parseVar <|> parseInt <|> parseParens

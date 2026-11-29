@@ -6,6 +6,7 @@ import Pan.Parser
   ( runParser
   , parseExpr
   , parseOp
+  , parseApp
   , parseAtom
   )
 
@@ -31,6 +32,9 @@ testParser = testGroup "Parser"
     ]
   , testGroup "parseOp"
     [ parseOp_unitTests
+    ]
+  , testGroup "parseApp"
+    [ parseApp_unitTests
     ]
   , testGroup "parseAtom"
     [ parseAtom_unitTests
@@ -121,6 +125,18 @@ parseOp_unitTests = testGroup "Unit Tests" tests
         , E.BinOp E.Mul (E.BinOp E.Add (E.Int 1) (E.Int 2)) (E.Int 3)
         , []
         )
+      , ( [ T.Ident "f"
+          , T.Ident "x"
+          , T.Symbol T.Plus
+          , T.Ident "g"
+          , T.Ident "y"
+          ]
+        , E.BinOp
+            E.Add
+            (E.App (E.Var "f") (E.Var "x"))
+            (E.App (E.Var "g") (E.Var "y"))
+        , []
+        )
       ]
 
     edgeCases =
@@ -147,6 +163,37 @@ parseOp_unitTests = testGroup "Unit Tests" tests
     tests =
       [ testGroup "Base Cases" (map f' baseCases)
       , testGroup "Edge Cases" (map f' edgeCases)
+      ]
+
+parseApp_unitTests :: TestTree
+parseApp_unitTests = testGroup "Unit Tests" tests
+  where
+    baseCases =
+      [ ( [ T.Ident "f"
+          , T.Ident "x"
+          ]
+        , E.App (E.Var "f") (E.Var "x")
+        , []
+        )
+      , ( [ T.Ident "f"
+          , T.Ident "x"
+          , T.Ident "y"
+          ]
+        , E.App (E.App (E.Var "f") (E.Var "x")) (E.Var "y")
+        , []
+        )
+      ]
+
+    edgeCases =
+      [
+      ]
+
+    f (ts, e, msgs) =
+      testCase (T.ppTokens ts) $ runParser parseApp ts @?= Just (e, msgs)
+
+    tests =
+      [ testGroup "Base Cases" (map f baseCases)
+      , testGroup "Edge Cases" (map f edgeCases)
       ]
 
 parseAtom_unitTests = testGroup "Unit Tests" tests
