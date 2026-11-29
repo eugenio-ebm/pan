@@ -160,11 +160,7 @@ parseInt = do
 
 parseParens :: Parser Expr
 parseParens = do
-  T.Symbol T.LP <- next
+  parseSymbol T.LP
   e <- parseExpr
-  t <- peek
-  case t of
-    T.Symbol T.RP -> next >> return e
-    _ -> do
-      warn "Missing ')'"
-      return e
+  parseSymbol T.RP <|> warn "Missing ')'"
+  return e
