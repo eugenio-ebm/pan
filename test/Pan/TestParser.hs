@@ -4,6 +4,7 @@ module Pan.TestParser
 
 import Pan.Parser
   ( runParser
+  , parseExpr
   , parseOp
   , parseAtom
   )
@@ -25,13 +26,51 @@ import qualified Pan.Expr as E
 
 testParser :: TestTree
 testParser = testGroup "Parser"
-  [ testGroup "parseOp"
+  [ testGroup "parseExpr"
+    [ parseExpr_unitTests
+    ]
+  , testGroup "parseOp"
     [ parseOp_unitTests
     ]
   , testGroup "parseAtom"
     [ parseAtom_unitTests
     ]
   ]
+
+parseExpr_unitTests :: TestTree
+parseExpr_unitTests = testGroup "Unit Tests" tests
+  where
+    baseCases =
+      [ ( [ T.Int 1
+          , T.Symbol T.Plus
+          , T.Int 2
+          ]
+        , E.BinOp E.Add (E.Int 1) (E.Int 2)
+        , []
+        )
+      , ( [ T.Keyword T.Let
+          , T.Ident "x"
+          , T.Symbol T.Eq
+          , T.Int 3
+          , T.Keyword T.In
+          , T.Ident "x"
+          ]
+        , E.Let "x" (E.Int 3) (E.Var "x")
+        , []
+        )
+      ]
+
+    edgeCases =
+      [
+      ]
+
+    f' (ts, e, msgs) =
+      testCase (T.ppTokens ts) $ runParser parseExpr ts @?= Just (e, msgs)
+
+    tests =
+      [ testGroup "Base Cases" (map f' baseCases)
+      , testGroup "Edge Cases" (map f' edgeCases)
+      ]
 
 parseOp_unitTests :: TestTree
 parseOp_unitTests = testGroup "Unit Tests" tests
@@ -74,7 +113,7 @@ parseOp_unitTests = testGroup "Unit Tests" tests
         , []
         )
       ]
-      
+
     edgeCases =
       [ ( [ T.Int 1
           , T.Symbol T.Plus
@@ -122,7 +161,7 @@ parseAtom_unitTests = testGroup "Unit Tests" tests
         , []
         )
       ]
-      
+
     edgeCases =
       [ ( [ T.Symbol T.LP
           , T.Ident "f"

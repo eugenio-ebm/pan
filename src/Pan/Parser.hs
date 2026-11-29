@@ -61,8 +61,28 @@ lookahead p = do
 try :: Parser a -> Parser (Maybe a)
 try p = (p >>= return . Just) <|> return Nothing
 
+parseKeyword :: T.Keyword -> Parser ()
+parseKeyword k = do
+  (T.Keyword k') <- next
+  if k == k' then return () else fail "bad keyword"
+
+parseSymbol :: T.Symbol -> Parser ()
+parseSymbol s = do
+  (T.Symbol s') <- next
+  if s == s' then return () else fail "bad symbol"
+
 parseExpr :: Parser Expr
-parseExpr = parseOp
+parseExpr = parseLet <|> parseOp
+
+parseLet :: Parser Expr
+parseLet = do
+  parseKeyword T.Let
+  (E.Var lhs) <- parseVar
+  parseSymbol T.Eq
+  rhs <- parseExpr
+  parseKeyword T.In
+  body <- parseExpr
+  return (E.Let lhs rhs body)
 
 parseOp :: Parser Expr
 parseOp = parseOp' 0
