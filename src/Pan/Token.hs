@@ -12,7 +12,9 @@ data Keyword
   deriving (Eq, Show)
 
 data Symbol
-  = Eq
+  = Backslash
+  | Dot
+  | Eq
   | Plus
   | Minus
   | Star
@@ -31,6 +33,8 @@ data Token
 ppToken :: Token -> String
 ppToken (Keyword Let) = "let"
 ppToken (Keyword In) = "in"
+ppToken (Symbol Backslash) = "\\"
+ppToken (Symbol Dot) = "."
 ppToken (Symbol Eq) = "="
 ppToken (Symbol Plus) = "+"
 ppToken (Symbol Minus) = "-"

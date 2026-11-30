@@ -17,6 +17,8 @@ import Pan.Token
 
 scan :: [Char] -> [Token]
 scan [] = []
+scan ('\\' : cs) = Symbol Backslash : scan cs
+scan ('.' : cs) = Symbol Dot : scan cs
 scan ('=' : cs) = Symbol Eq : scan cs
 scan ('+' : cs) = Symbol Plus : scan cs
 scan ('-' : cs) = Symbol Minus : scan cs

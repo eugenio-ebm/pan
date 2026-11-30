@@ -5,6 +5,7 @@ module Pan.TestParser
 import Pan.Parser
   ( runParser
   , parseExpr
+  , parseLam
   , parseOp
   , parseApp
   , parseAtom
@@ -29,6 +30,9 @@ testParser :: TestTree
 testParser = testGroup "Parser"
   [ testGroup "parseExpr"
     [ parseExpr_unitTests
+    ]
+  , testGroup "parseLam"
+    [ parseLam_unitTests
     ]
   , testGroup "parseOp"
     [ parseOp_unitTests
@@ -70,6 +74,56 @@ parseExpr_unitTests = testGroup "Unit Tests" tests
 
     f' (ts, e, msgs) =
       testCase (T.ppTokens ts) $ runParser parseExpr ts @?= Just (e, msgs)
+
+    tests =
+      [ testGroup "Base Cases" (map f' baseCases)
+      , testGroup "Edge Cases" (map f' edgeCases)
+      ]
+
+parseLam_unitTests :: TestTree
+parseLam_unitTests = testGroup "Unit Tests" tests
+  where
+    baseCases =
+      [ ( [ T.Symbol T.Backslash
+          , T.Ident "x"
+          , T.Symbol T.Dot
+          , T.Ident "x"
+          ]
+        , E.Lam "x" (E.Var "x")
+        , []
+        )
+      , ( [ T.Symbol T.Backslash
+          , T.Ident "x"
+          , T.Symbol T.Dot
+          , T.Ident "x"
+          , T.Symbol T.Plus
+          , T.Int 1
+          ]
+        , E.Lam "x" (E.BinOp E.Add (E.Var "x") (E.Int 1))
+        , []
+        )
+      , ( [ T.Symbol T.Backslash
+          , T.Ident "x"
+          , T.Symbol T.Dot
+          , T.Symbol T.Backslash
+          , T.Ident "y"
+          , T.Symbol T.Dot
+          , T.Ident "x"
+          , T.Symbol T.Plus
+          , T.Ident "y"
+          ]
+        , E.Lam "x" (E.Lam "y" (E.BinOp E.Add (E.Var "x") (E.Var "y")))
+        , []
+        )
+
+      ]
+
+    edgeCases =
+      [
+      ]
+
+    f' (ts, e, msgs) =
+      testCase (T.ppTokens ts) $ runParser parseLam ts @?= Just (e, msgs)
 
     tests =
       [ testGroup "Base Cases" (map f' baseCases)

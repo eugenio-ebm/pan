@@ -2,6 +2,7 @@ module Pan.Parser
   ( runParser
   , parse
   , parseExpr
+  , parseLam
   , parseOp
   , parseApp
   , parseAtom
@@ -66,7 +67,7 @@ parseSymbol s = do
   if s == s' then return () else fail "bad symbol"
 
 parseExpr :: Parser Expr
-parseExpr = parseLet <|> parseOp
+parseExpr = parseLet <|> parseLam <|> parseOp
 
 parseLet :: Parser Expr
 parseLet = do
@@ -77,6 +78,14 @@ parseLet = do
   parseKeyword T.In
   body <- parseExpr
   return (E.Let lhs rhs body)
+
+parseLam :: Parser Expr
+parseLam = do
+  parseSymbol T.Backslash
+  (E.Var param) <- parseVar
+  parseSymbol T.Dot
+  body <- parseExpr
+  return (E.Lam param body)
 
 parseOp :: Parser Expr
 parseOp = parseOp' 0

@@ -42,6 +42,9 @@ eval_unitTests = testGroup "Unit Tests" tests
       , ( Let "x" (Int 6) (Let "y" (Int 7) (BinOp Add (Var "x") (Var "y")))
         , V.Int 13
         )
+      , ( App (Lam "n" (BinOp Add (Var "n") (Int 1))) (Int 66)
+        , V.Int 67
+        )
       ]
 
     edgeCases =

@@ -12,6 +12,7 @@ data Op
 
 data Expr
   = Let String Expr Expr
+  | Lam String Expr
   | BinOp Op Expr Expr
   | UnOp Op Expr
   | App Expr Expr
@@ -49,6 +50,10 @@ ppExpr = go 0
     go p (Let lhs rhs body) =
       paren (p > 0) $
         "let " ++ lhs ++ " = " ++ go 0 rhs ++ " in " ++ go 0 body
+
+    go p (Lam param body) =
+      paren (p > 0) $
+        "\\" ++ param ++ " . " ++ go 0 body
 
     go p (App f arg) =
       paren (p > precApp) $
