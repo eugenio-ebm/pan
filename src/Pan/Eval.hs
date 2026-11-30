@@ -1,3 +1,5 @@
+{-# LANGUAGE BangPatterns #-}
+
 module Pan.Eval
   ( eval
   ) where
@@ -20,7 +22,7 @@ eval expr = runReader (eval' expr) []
   where
     eval' :: Expr -> Reader [(String, Val)] Val
     eval' (Let lhs rhs body) = do
-      rhs' <- eval' rhs
+      !rhs' <- eval' rhs
       local ((lhs, rhs') :) (eval' body)
     eval' (BinOp op lhs rhs) = do
       lhs' <- eval' lhs
